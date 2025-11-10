@@ -68,7 +68,11 @@ generate_ri()
   install_ruby_source
   (
     __rvm_cd "${rvm_src_path}/$rvm_docs_ruby_string/"
-    __rvm_log_command "generate_ri" "Generating ri documentation" run_rdoc -a --ri-site
+    gems_libs=$(find gems -maxdepth 2 -type d -name lib -print 2>/dev/null | tr '\n' ' ')
+    __rvm_log_command "generate_ri" "Generating ri documentation" run_rdoc -a --ri-site \
+      --encoding UTF-8 \
+      --exclude '^(spec|test|benchmark|contrib|sample|tool|tmp|\.github|vendor)' \
+      doc/ lib/ ext/ . "$gems_libs"
   )
 }
 
@@ -83,8 +87,13 @@ generate_rdoc()
       __rvm_log_command "generate_hanna" "Generating hanna documentation" \
         hanna -o "${rvm_docs_path:-"$rvm_path/docs"}/$rvm_docs_ruby_string/$rvm_docs_type" --inline-source --line-numbers --fmt=html
     else
+      gems_libs=$(find gems -maxdepth 2 -type d -name lib -print 2>/dev/null | tr '\n' ' ')
       __rvm_log_command "generate_rdoc" "Generating rdoc documentation" \
-        run_rdoc -a -o "${rvm_docs_path:-"$rvm_path/docs"}/$rvm_docs_ruby_string/$rvm_docs_type"
+        run_rdoc -a -o "${rvm_docs_path:-"$rvm_path/docs"}/$rvm_docs_ruby_string/$rvm_docs_type" \
+        --format darkfish \
+        --encoding UTF-8 \
+        --exclude '^(spec|test|benchmark|contrib|sample|tool|tmp|\.github|vendor)' \
+        doc/ lib/ ext/ . "$gems_libs"
     fi
   )
 }
